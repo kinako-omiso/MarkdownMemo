@@ -1,10 +1,11 @@
 #include <SDL3/SDL_main.h>
 #include "SDL_all.h"
+#include<stdio.h>
 
 int main(int argc, char* argv[]){
     SDL_Window *window = NULL;
     SDL_Renderer *renderer = NULL;
-    bool bQuit;
+    bool bQuit=false;
 
     SDL_Init(SDL_INIT_VIDEO);
     
@@ -19,7 +20,8 @@ int main(int argc, char* argv[]){
         SDL_LogError(SDL_LOG_CATEGORY_ERROR,"Can't Create Render: %s\n",SDL_GetError());
         return 1;
     }
-
+    char *a;
+    fprintf(stderr,"aaa");
     while (!bQuit) {
         SDL_Event event;
 
@@ -28,10 +30,14 @@ int main(int argc, char* argv[]){
                 bQuit = true;
             }
         }
+ 
 
-        SDL_SetRenderDrawColor(renderer,255,255,255,255);
+        SDL_SetRenderDrawColor(renderer,0,255,255,255);
         SDL_RenderClear(renderer);
         SDL_RenderPresent(renderer);
+        //fprintf(stderr,"aaa");
+        //fscanf("%d",);
+        
     }
 
     SDL_DestroyRenderer(renderer);
