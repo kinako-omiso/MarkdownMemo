@@ -18,6 +18,7 @@ find_package(SDL3_net CONFIG REQUIRED)
 
 add_executable(SDLGame ## WIN32はRelease版用,GUIアプリとしてビルド
     src/main.cpp
+    src/draw.cpp
 )
 
 target_link_libraries(SDLGame PRIVATE
