@@ -46,6 +46,18 @@ void deleteLastCharFromFile(const std::string& filepath) {
     popBackUTF8(content);
     std::ofstream ofs(filepath);
     ofs << content;
+    ofs.close();
+}
+
+std::string loadFile(const std::string& filepath) {
+    std::ifstream ifs(filepath); 
+    if (!ifs) {
+        return ""; // 開けなかったら空文字を返す
+    }
+
+    std::stringstream ss;
+    ss << ifs.rdbuf(); // ファイルの中身を丸ごと流し込む
+    return ss.str();   // std::string として取り出す
 }
 
 
@@ -98,7 +110,15 @@ int main(int argc, char* argv[]){
     std::string bufferText = "";
     std::string composition = "";
 
+    //write領域
+    SDL_Surface *writeSurface = nullptr;
+    SDL_Texture *writeTexture = nullptr;
+    SDL_Color writeColor = {0,0,0,255};
+    int wrapWidth = writeRect.w;//折り返し幅
+    std::string content = "";
+
     SDL_Init(SDL_INIT_VIDEO);
+    TTF_Init();
     
     //ウィンドウの作成
     window = SDL_CreateWindow("MarkdownMemo", SCREEN_WIDTH, SCREEN_HEIGHT,SDL_WINDOW_RESIZABLE); //+SDL_WINDOW_TRANSPARENT
@@ -134,25 +154,63 @@ int main(int argc, char* argv[]){
                 bQuit = true;
             }
             mouseFlag = SDL_GetMouseState(&mouse.x, &mouse.y);
+            
+            //テキスト入力イベント
+            if (event.type == SDL_EVENT_TEXT_INPUT) {
+                {
+                    std::ofstream ofs(currentfilepath, std::ios::app);
+                    ofs << event.text.text; // bufferTextに溜めず直接書き込む
+                } // ここで自動close
+                composition.clear();
+                content = loadFile(currentfilepath);
 
-            if (event.type == SDL_EVENT_TEXT_INPUT){
-                bufferText = bufferText + event.text.text;
-                std::fstream ofs(currentfilepath, std::ios::app);
-                ofs << bufferText;
-            }else if (event.type == SDL_EVENT_TEXT_EDITING){
+                if (writeTexture) SDL_DestroyTexture(writeTexture);
+                writeTexture = nullptr;
+                if (!content.empty()) {
+                    writeSurface = TTF_RenderText_Blended_Wrapped(Normalfont, content.c_str(), 0, writeColor, wrapWidth);
+                    if (writeSurface) {
+                        writeTexture = SDL_CreateTextureFromSurface(renderer, writeSurface);
+                        SDL_DestroySurface(writeSurface);
+                    }
+                }
+            }
+            else if (event.type == SDL_EVENT_TEXT_EDITING) {
                 composition = event.edit.text;
-            }else if (event.type == SDL_EVENT_KEY_DOWN) {
+                content = loadFile(currentfilepath);
+                std::string text = content + composition;
+
+                if (writeTexture) SDL_DestroyTexture(writeTexture);
+                writeTexture = nullptr;
+                if (!text.empty()) {
+                    writeSurface = TTF_RenderText_Blended_Wrapped(Normalfont, text.c_str(), 0, writeColor, wrapWidth);
+                    if (writeSurface) {
+                        writeTexture = SDL_CreateTextureFromSurface(renderer, writeSurface);
+                        SDL_DestroySurface(writeSurface);
+                    }
+                }
+            }
+            else if (event.type == SDL_EVENT_KEY_DOWN) {
                 if (composition.empty() && isCurrentTabIndex >= 0) {
-                    std::fstream ofs(currentfilepath, std::ios::app);
                     if (event.key.key == SDLK_RETURN || event.key.key == SDLK_KP_ENTER) {
+                        std::ofstream ofs(currentfilepath, std::ios::app);
                         ofs << '\n';
                     }
                     else if (event.key.key == SDLK_BACKSPACE) {
                         deleteLastCharFromFile(currentfilepath);
                     }
+
+                    content = loadFile(currentfilepath);
+                    if (writeTexture) SDL_DestroyTexture(writeTexture);
+                    writeTexture = nullptr;
+                    if (!content.empty()) {
+                        writeSurface = TTF_RenderText_Blended_Wrapped(Normalfont, content.c_str(), 0, writeColor, wrapWidth);
+                        if (writeSurface) {
+                            writeTexture = SDL_CreateTextureFromSurface(renderer, writeSurface);
+                            SDL_DestroySurface(writeSurface);
+                        }
+                    }
                 }
             }
-
         }
         //std::cout << bufferText << ":" << composition << '\n';
 
@@ -162,6 +220,10 @@ int main(int argc, char* argv[]){
         
         if (isCurrentTabIndex >= 0 && isCurrentTabIndex < static_cast<int>(tabs.size())) {
             currentfilepath = tabs[isCurrentTabIndex].filepath;
+            content = loadFile(currentfilepath);
+            writeSurface = TTF_RenderText_Blended_Wrapped( Normalfont, (content + composition).c_str(), 0, writeColor, wrapWidth);
+            writeTexture = SDL_CreateTextureFromSurface(renderer, writeSurface);
+            SDL_DestroySurface(writeSurface);
         }
 
         // ファイルダイアログの判定
@@ -269,12 +331,14 @@ int main(int argc, char* argv[]){
             SDL_RenderRect(renderer, &rect);
         }      
         
+        //テキストテクスチャの描画
+        SDL_RenderTexture(renderer, writeTexture, NULL, &writeRect);
         
         SDL_RenderPresent(renderer);//反映
         bufferText = "";
         composition = "";
 
-
+        SDL_DestroyTexture(writeTexture);
         //FPS管理
         endTicks = SDL_GetTicks();
 
@@ -283,6 +347,7 @@ int main(int argc, char* argv[]){
         }
     }
 
+    SDL_DestroyTexture(writeTexture);
     SDL_StopTextInput(window);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
