@@ -3,11 +3,21 @@
 #include "draw.h"
 #include "function.h"
 
+struct Tab{
+    std::string filepath;
+    std::string title;
+};
+
+
 int main(int argc, char* argv[]){
     //変数宣言
     SDL_Window *window = NULL;
     SDL_Renderer *renderer = NULL;
     bool bQuit; //ループ終了flag
+    int isCurrentTabIndex = -1;
+
+    // タブ機能
+    std::vector<Tab> tabs;
 
     //入力
     SDL_FPoint mouse = {0, 0};
@@ -15,9 +25,9 @@ int main(int argc, char* argv[]){
     Uint64 startTicks = 0;
     Uint64 endTicks = 0;
     Uint64 passedTicks = 0;
-    std::string filelist = "";
+    std::string currentfilepath = "";
     const char *doc_path = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
-    Sint32 fileNumber = SDL_rand(100000000); 
+    Sint32 fileNumber = SDL_rand(100000000);
 
     // Rect
     // メニュー
@@ -48,7 +58,7 @@ int main(int argc, char* argv[]){
         return 1;
     }
 
-    while (!bQuit) {
+    while (!bQuit){
         //FPS管理
         startTicks = SDL_GetTicks();
         SDL_Event event;
@@ -66,15 +76,28 @@ int main(int argc, char* argv[]){
         if (SDL_PointInRectFloat(&mouse, &opFButtonRect) == true && mouseFlag == SDL_BUTTON_LEFT)
         {   
             std::cout << "Can fileOpen" << '\n';
-            SDL_ShowOpenFileDialog(callback, &filelist, window, filters, 2, doc_path, false);
+            SDL_ShowOpenFileDialog(callback, &currentfilepath, window, filters, 2, doc_path, false);
         }
 
         //ファイルを新しく開くボタンの判定
         if (SDL_PointInRectFloat(&mouse, &fileplusButtonRect)== true && mouseFlag == SDL_BUTTON_LEFT){
             std::cout << "Can new tab" << '\n';
             fileNumber = SDL_rand(100000000);
-            fileNewOpen(fileNumber);
+            fileNewOpen(fileNumber, currentfilepath); //参照渡し
+            tabs.push_back({currentfilepath, std::to_string(fileNumber) + ".md"});
         }
+
+        //タブの移動を判定
+        if (SDL_PointInRectFloat(&mouse, &headerRect) == true && mouseFlag == SDL_BUTTON_LEFT){
+            for (int i = 0; i < static_cast<int>(tabs.size()); i++) {
+                SDL_FRect rect = getTabRect(i);
+                if (SDL_PointInRectFloat(&mouse, &rect) == true){
+                    currentfilepath = tabs[i].filepath;
+                    isCurrentTabIndex = i;
+                }
+            }
+        }
+        std::cout << currentfilepath << '\n';
 
 
 
@@ -85,12 +108,28 @@ int main(int argc, char* argv[]){
         Menu_draw(renderer, &headerRect, &writeRect, &readRect);
         fileHeader_draw(renderer, &fileHeader,&opFButtonRect, &saveFButtonRect);
         Header_draw(renderer, &currentFileRect, &fileplusButtonRect);
-
+        
+        for (int i = 0; i < static_cast<int>(tabs.size()); i++){
+            SDL_FRect rect = getTabRect(i);
+            if (i == isCurrentTabIndex){
+                SDL_SetRenderDrawColor(renderer, 163, 204, 209, 255);
+                SDL_RenderFillRect(renderer, &rect);
+            }else{
+                SDL_SetRenderDrawColor(renderer, 191, 218, 221, 200);
+                SDL_RenderFillRect(renderer, &rect);
+            }
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+            SDL_RenderRect(renderer, &rect);
+        }      
+        
+        
         SDL_RenderPresent(renderer);//反映
+
 
 
         //FPS管理
         endTicks = SDL_GetTicks();
+
         if (passedTicks < FRAMETIME){
             SDL_Delay(FRAMETIME - passedTicks);
         }

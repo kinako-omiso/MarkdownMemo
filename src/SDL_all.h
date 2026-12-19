@@ -8,7 +8,7 @@
 #include <iostream>
 #include <string>
 #include <fstream>
-#include <random>
+#include <vector>
 
 #define SCREEN_WIDTH 1920
 #define SCREEN_HEIGHT 1080

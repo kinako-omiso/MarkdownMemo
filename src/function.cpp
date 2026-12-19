@@ -31,16 +31,26 @@ void SDLCALL callback(void* userdata, const char* const* filelist, int filter)
     }
 }
 
-bool fileNewOpen(Sint32 i){
+bool fileNewOpen(Sint32 i, std::string &currentfilepath){
     std::string fileNumber = std::to_string(i);
     std::string filename = "Memo/" + fileNumber + ".md";
-
     std::fstream ofs(filename, std::ios::app);
     if (!ofs){
         std::cerr << "Can't open file!" << std::endl;
         return false;    
     }
     ofs << "Hello world!" << '\n';
+    currentfilepath = filename;
+    std::cout << currentfilepath << ":" << filename << '\n';
 
     return true;
+}
+
+SDL_FRect getTabRect(int i){
+    float x = 0;
+    float y = 0;
+    float w = SCREEN_WIDTH/6;
+    float h = SCREEN_HEIGHT/30;
+
+    return SDL_FRect{ x + i * w, y, w, h};
 }
