@@ -101,8 +101,10 @@ int main(int argc, char* argv[]){
             tabs.push_back({fileDialogpath, fileDialogpath});
             fileDialogIndex = tabs.size() -1;
         }
+        //非同期処理のため
         if (fileDialogIndex > 0 && fileDialogpath != ""){
             tabs[fileDialogIndex].filepath = fileDialogpath;
+            fileDialogIndex = -1;
         }
 
         //ファイルを新しく開くボタンの判定
@@ -129,16 +131,20 @@ int main(int argc, char* argv[]){
             }
         }
         //タブの消去
-        if (SDL_PointInRectFloat(&mouse, &fileplusButtonRect)== true && mouseFlag == SDL_BUTTON_LEFT){
+        if (mouseFlag == SDL_BUTTON_LEFT){
             for (int i = 0; i < static_cast<int>(tabs.size()); i++) {
                 SDL_FRect rect = getDeleteRect(i, getTabRect(i));
                 if (SDL_PointInRectFloat(&mouse, &rect) == true){
-                    tabs.erase(tabs.begin() + i);
+                    tabs.erase(tabs.begin() + i); //Vector配列から消し、左の要素を詰める
                     isCurrentTabIndex = i-1;
-                    if(isCurrentTabIndex < 0){
-                        isCurrentTabIndex = i + 1;
+                    if (tabs.empty()) {
+                        isCurrentTabIndex = -1; // タブが0個になったら -1
+                    } else if (i == 0) {
+                        isCurrentTabIndex = 0;  // 0番を消したら、繰り上がった新しい0番を選ぶ
+                    } else {
+                        isCurrentTabIndex = i - 1; // それ以外は1つ左を選ぶ
                     }
-                    std::cout << "Delete!" << '\n';
+                    break;
                 }
             }
         }
