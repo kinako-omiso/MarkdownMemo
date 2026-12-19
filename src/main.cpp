@@ -86,6 +86,7 @@ int main(int argc, char* argv[]){
         {   
             std::cout << "Can fileOpen" << '\n';
             SDL_ShowOpenFileDialog(callback, &currentfilepath, window, filters, 2, doc_path, false);
+            tabs.push_back({currentfilepath, currentfilepath});
         }
 
         //ファイルを新しく開くボタンの判定
@@ -107,31 +108,26 @@ int main(int argc, char* argv[]){
             }
         }
         //タブの消去
-        if (SDL_PointInRectFloat(&mouse, &headerRect) == true && mouseFlag == SDL_BUTTON_LEFT){
-            for (int i = 0; i < static_cast<int>(tabs.size()); i++) {
-                SDL_FRect rect = getDeleteRect(i, getTabRect(i));
-                if (SDL_PointInRectFloat(&mouse, &rect) == true){
-                    tabs.erase(tabs.begin() + i);
-                    isCurrentTabIndex = i-1;
-                    if(isCurrentTabIndex < 0){
-                        isCurrentTabIndex = i + 1;
-                    }
+        for (int i = 0; i < static_cast<int>(tabs.size()); i++) {
+            SDL_FRect rect = getDeleteRect(i, getTabRect(i));
+            if (SDL_PointInRectFloat(&mouse, &rect) == true){
+                tabs.erase(tabs.begin() + i);
+                isCurrentTabIndex = i-1;
+                if(isCurrentTabIndex < 0){
+                    isCurrentTabIndex = i + 1;
                 }
             }
         }
 
         std::cout << currentfilepath << '\n';
         
-
-
-
-
-
         // draw
         Menu_draw(renderer, &headerRect, &writeRect, &readRect);
         fileHeader_draw(renderer, &fileHeader,&opFButtonRect, &saveFButtonRect);
         Header_draw(renderer, &currentFileRect, &fileplusButtonRect);
         
+
+        //タブの描画
         for (int i = 0; i < static_cast<int>(tabs.size()); i++){
             SDL_FRect rect = getTabRect(i);
             if (i == isCurrentTabIndex){
@@ -144,6 +140,7 @@ int main(int argc, char* argv[]){
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
             SDL_RenderRect(renderer, &rect);
         }
+        //タブ内の×ボタンの描画
         for (int i = 0; i < static_cast<int>(tabs.size()); i++){
             SDL_FRect rect = getDeleteRect(i, getTabRect(i));
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
