@@ -16,7 +16,7 @@ int main(int argc, char* argv[]){
     Uint64 endTicks = 0;
     Uint64 passedTicks = 0;
     std::string filelist = "";
-
+    const char *doc_path = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
 
     // Rect
     SDL_FRect headerRect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT/30};
@@ -58,7 +58,7 @@ int main(int argc, char* argv[]){
         if (SDL_PointInRectFloat(&mouse, &opFButtonRect) == true && mouseFlag == SDL_BUTTON_LEFT)
         {   
             std::cout << "Can fileOpen" << '\n';
-            SDL_ShowOpenFileDialog(callback, &filelist, window, filters, 2, "C:/Users/kinak/Documents/", false);
+            SDL_ShowOpenFileDialog(callback, &filelist, window, filters, 2, doc_path, false);
         }
 
 
