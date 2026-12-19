@@ -23,6 +23,31 @@ std::string filegetstring(const std::string filepath){
     return str;
 }
 
+void popBackUTF8(std::string& str) {
+    if (str.empty()) return;
+
+    // 2バイト目以降（継続バイト: 10xxxxxx）をすべて消す
+    while (!str.empty() && (static_cast<unsigned char>(str.back()) & 0xC0) == 0x80) {
+        str.pop_back();
+    }
+    // 最後にその文字の先頭バイトを1つ消す
+    if (!str.empty()) {
+        str.pop_back();
+    }
+}
+
+void deleteLastCharFromFile(const std::string& filepath) {
+    std::ifstream ifs(filepath);
+    if (!ifs) return;
+    std::stringstream ss;
+    ss << ifs.rdbuf();
+    std::string content = ss.str();
+    ifs.close();
+    popBackUTF8(content);
+    std::ofstream ofs(filepath);
+    ofs << content;
+}
+
 
 int main(int argc, char* argv[]){
     //変数宣言
@@ -61,11 +86,17 @@ int main(int argc, char* argv[]){
     SDL_FRect fileplusButtonRect = {currentFileRect.w + 20, currentFileRect.y + currentFileRect.h/4, currentFileRect.h/2, currentFileRect.h/2};
     SDL_FRect buffer = {0,0,0,0};
 
+    SDL_Rect inputArea = { 100, 200, 400, 30 };//IME
+
     //フォント
     TTF_Font *Normalfont = nullptr;
     TTF_Font *Bold1font = nullptr;
     TTF_Font *Bold2font = nullptr;
     TTF_Font *Bold3font = nullptr;
+
+    // テキスト
+    std::string bufferText = "";
+    std::string composition = "";
 
     SDL_Init(SDL_INIT_VIDEO);
     
@@ -89,7 +120,7 @@ int main(int argc, char* argv[]){
 
     //テキスト入力の有効化
     SDL_StartTextInput(window);
-
+    SDL_SetTextInputArea(window, &inputArea, 0);
 
 
     while (!bQuit) {
@@ -103,7 +134,29 @@ int main(int argc, char* argv[]){
                 bQuit = true;
             }
             mouseFlag = SDL_GetMouseState(&mouse.x, &mouse.y);
+
+            if (event.type == SDL_EVENT_TEXT_INPUT){
+                bufferText = bufferText + event.text.text;
+                std::fstream ofs(currentfilepath, std::ios::app);
+                ofs << bufferText;
+            }else if (event.type == SDL_EVENT_TEXT_EDITING){
+                composition = event.edit.text;
+            }else if (event.type == SDL_EVENT_KEY_DOWN) {
+                if (composition.empty() && isCurrentTabIndex >= 0) {
+                    std::fstream ofs(currentfilepath, std::ios::app);
+                    if (event.key.key == SDLK_RETURN || event.key.key == SDLK_KP_ENTER) {
+                        ofs << '\n';
+                    }
+                    else if (event.key.key == SDLK_BACKSPACE) {
+                        deleteLastCharFromFile(currentfilepath);
+                    }
+                }
+            }
+
         }
+        //std::cout << bufferText << ":" << composition << '\n';
+
+
         //update
         //std::cout << mouse.x << "," << mouse.y << ","<< mouseFlag <<'\n';
         
@@ -218,7 +271,8 @@ int main(int argc, char* argv[]){
         
         
         SDL_RenderPresent(renderer);//反映
-
+        bufferText = "";
+        composition = "";
 
 
         //FPS管理
@@ -229,6 +283,7 @@ int main(int argc, char* argv[]){
         }
     }
 
+    SDL_StopTextInput(window);
     SDL_DestroyRenderer(renderer);
     SDL_DestroyWindow(window);
     return 0;
