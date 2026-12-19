@@ -12,10 +12,12 @@ struct Tab{
     std::string filepath;
     std::string title;
 };
-std::string filegetstring(std::string filepath){
+
+std::string filegetstring(const std::string filepath){
     std::ifstream ifs(filepath);
     if(!ifs){
-        fprintf(stderr,"ファイルを開けません");
+        //fprintf(stderr,"Can't Open File!a");
+        return "";
     }
     std::string str((std::istreambuf_iterator<char>(ifs)),std::istreambuf_iterator<char>());
     return str;
@@ -85,6 +87,11 @@ int main(int argc, char* argv[]){
     Bold2font = TTF_OpenFont("font/YasashisaAntiqueFont2/07YasashisaAntique.otf", Bold2FS);
     Bold3font = TTF_OpenFont("font/YasashisaAntiqueFont2/07YasashisaAntique.otf", Bold3FS);
 
+    //テキスト入力の有効化
+    SDL_StartTextInput(window);
+
+
+
     while (!bQuit) {
         //FPS管理
         startTicks = SDL_GetTicks();
@@ -112,13 +119,14 @@ int main(int argc, char* argv[]){
             tabs.push_back({fileDialogpath, fileDialogpath});
             fileDialogIndex = tabs.size() -1;
         }
-        //非同期処理のため
+        //ファイルのパスが返ってきたら格納(非同期処理のため)
         if (fileDialogIndex > 0 && fileDialogpath != ""){
             tabs[fileDialogIndex].filepath = fileDialogpath;
             fileDialogIndex = -1;
         }
 
-        
+
+        //ファイルから読み出し
         std::string str = filegetstring(currentfilepath);
         char text;
         std::queue<char>q;
