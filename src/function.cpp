@@ -30,3 +30,17 @@ void SDLCALL callback(void* userdata, const char* const* filelist, int filter)
                 filters[filter].pattern, filters[filter].name);
     }
 }
+
+bool fileNewOpen(Sint32 i){
+    std::string fileNumber = std::to_string(i);
+    std::string filename = "Memo/" + fileNumber + ".md";
+
+    std::fstream ofs(filename, std::ios::app);
+    if (!ofs){
+        std::cerr << "Can't open file!" << std::endl;
+        return false;    
+    }
+    ofs << "Hello world!" << '\n';
+
+    return true;
+}

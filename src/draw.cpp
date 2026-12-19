@@ -48,6 +48,24 @@ bool fileHeader_draw(SDL_Renderer *renderer, const SDL_FRect *fileHeaderRect, co
     }
     SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
     SDL_RenderRect(renderer, OpenFileButtonRect);
-    
+
+    return true;
+}
+
+bool Header_draw(SDL_Renderer *renderer,const SDL_FRect *currentFileRect, const SDL_FRect *fileplusButtonRect){
+    if (currentFileRect == nullptr){
+        std::cerr << "currentFileRect == nullptr" << '\n';
+        return false;
+    }
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderRect(renderer, currentFileRect);
+
+    if (fileplusButtonRect == nullptr){
+        std::cerr << "fileplusButtonRect == nullptr" << '\n';
+        return false;
+    }
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderRect(renderer, fileplusButtonRect);
+
     return true;
 }

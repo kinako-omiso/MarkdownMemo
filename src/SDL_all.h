@@ -7,6 +7,9 @@
 #include <SDL3_ttf/SDL_ttf.h>
 #include <iostream>
 #include <string>
+#include <fstream>
+#include <random>
+
 #define SCREEN_WIDTH 1920
 #define SCREEN_HEIGHT 1080
 #define FONTSIZE 20

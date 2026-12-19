@@ -4,5 +4,6 @@
 #include "SDL_all.h"
 extern const SDL_DialogFileFilter filters[];
 extern void SDLCALL callback(void* userdata, const char* const* filelist, int filter);
+bool fileNewOpen(Sint32 i);
 
 #endif 
