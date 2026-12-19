@@ -22,7 +22,10 @@ int main(int argc, char* argv[]){
     SDL_FRect headerRect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT/30};
     SDL_FRect writeRect = {0, SCREEN_HEIGHT/30, SCREEN_WIDTH/2 - 2, SCREEN_HEIGHT - SCREEN_HEIGHT/30};
     SDL_FRect readRect = {SCREEN_WIDTH/2 + 2, SCREEN_HEIGHT/30, SCREEN_WIDTH/2 - 2, SCREEN_HEIGHT - SCREEN_HEIGHT/30};
+    SDL_FRect fileHeader = {headerRect.x, headerRect.h, SCREEN_WIDTH, SCREEN_HEIGHT/30};
     SDL_FRect opFButtonRect = {headerRect.x, headerRect.h, SCREEN_WIDTH/16, SCREEN_HEIGHT/30};
+    SDL_FRect saveFButtonRect = {opFButtonRect.x + opFButtonRect.w, headerRect.h, SCREEN_WIDTH, SCREEN_HEIGHT/30};
+
 
 
     SDL_Init(SDL_INIT_VIDEO);
@@ -40,6 +43,7 @@ int main(int argc, char* argv[]){
     }
 
     while (!bQuit) {
+        //FPS管理
         startTicks = SDL_GetTicks();
         SDL_Event event;
         
@@ -69,9 +73,12 @@ int main(int argc, char* argv[]){
 
         // draw
         Menu_draw(renderer, &headerRect, &writeRect, &readRect);
+        fileHeader_draw(renderer, &fileHeader,&opFButtonRect, &saveFButtonRect);
 
-        
-        //FPS
+        SDL_RenderPresent(renderer);//反映
+
+
+        //FPS管理
         endTicks = SDL_GetTicks();
         if (passedTicks < FRAMETIME){
             SDL_Delay(FRAMETIME - passedTicks);

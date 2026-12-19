@@ -22,7 +22,32 @@ bool Menu_draw(SDL_Renderer *renderer, const SDL_FRect *headerRect, const SDL_FR
     SDL_SetRenderDrawColor(renderer, 255, 255, 255, 255);
     SDL_RenderFillRect(renderer, readRect);
 
-    //反映
-    SDL_RenderPresent(renderer);
+    return true;
+}
+
+
+bool fileHeader_draw(SDL_Renderer *renderer, const SDL_FRect *fileHeaderRect, const SDL_FRect *OpenFileButtonRect, const SDL_FRect *SaveFileButtonRect){
+    if (fileHeaderRect == nullptr){
+        std::cerr << "fileHeaderRect == nullptr" << '\n';
+        return false;
+    }
+    SDL_SetRenderDrawColor(renderer, 163, 204, 209, 255);
+    SDL_RenderFillRect(renderer, fileHeaderRect);
+
+    if (SaveFileButtonRect == nullptr){
+        std::cerr << "SaveFilebuttonRect == nullptr" << '\n';
+        return false;
+    }
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderRect(renderer, SaveFileButtonRect);
+    
+    
+    if (OpenFileButtonRect == nullptr){
+        std::cerr << "OpenfileButtonRect == nullptr" << '\n';
+        return false;
+    }
+    SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+    SDL_RenderRect(renderer, OpenFileButtonRect);
+    
     return true;
 }
