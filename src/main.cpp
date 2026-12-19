@@ -3,19 +3,30 @@
 #include "draw.h"
 #include "function.h"
 #include<stdio.h>
+#include"queue.h"
+#include <iostream>
+#include <fstream>
+#include<string>
 
 struct Tab{
     std::string filepath;
     std::string title;
 };
-
+std::string filegetstring(std::string filepath){
+    std::ifstream ifs(filepath);
+    if(!ifs){
+        fprintf(stderr,"ファイルを開けません");
+    }
+    std::string str((std::istreambuf_iterator<char>(ifs)),std::istreambuf_iterator<char>());
+    return str;
+}
 
 
 int main(int argc, char* argv[]){
     //変数宣言
     SDL_Window *window = NULL;
     SDL_Renderer *renderer = NULL;
-    bool bQuit; //ループ終了flag
+    bool bQuit=false; //ループ終了flag
     int isCurrentTabIndex = -1;
 
     // タブ機能
@@ -83,6 +94,22 @@ int main(int argc, char* argv[]){
             std::cout << "Can fileOpen" << '\n';
             SDL_ShowOpenFileDialog(callback, &currentfilepath, window, filters, 2, doc_path, false);
         }
+
+        
+        std::string str = filegetstring(currentfilepath);
+        char text;
+        std::queue<char>q;
+        int j=0;
+        while(str[j]!='\0'){
+            q.push(str.at(j));
+            j++;
+        }
+        while(q.empty()==0){
+            text = q.front();
+            std::cout << text;
+            q.pop();
+        }
+
 
         //ファイルを新しく開くボタンの判定
         if (SDL_PointInRectFloat(&mouse, &fileplusButtonRect)== true && mouseFlag == SDL_BUTTON_LEFT){
