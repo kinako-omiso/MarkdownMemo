@@ -41,6 +41,7 @@ int main(int argc, char* argv[]){
     //ヘッダー
     SDL_FRect currentFileRect = {headerRect.x, headerRect.y, SCREEN_WIDTH/6, headerRect.h};
     SDL_FRect fileplusButtonRect = {currentFileRect.w + 20, currentFileRect.y + currentFileRect.h/4, currentFileRect.h/2, currentFileRect.h/2};
+    SDL_FRect 
 
 
 
@@ -97,8 +98,22 @@ int main(int argc, char* argv[]){
                 }
             }
         }
-        std::cout << currentfilepath << '\n';
+        //タブの消去
+        if (SDL_PointInRectFloat(&mouse, &headerRect) == true && mouseFlag == SDL_BUTTON_LEFT){
+            for (int i = 0; i < static_cast<int>(tabs.size()); i++) {
+                SDL_FRect rect = getDeleteRect(i, getTabRect(i));
+                if (SDL_PointInRectFloat(&mouse, &rect) == true){
+                    tabs.erase(tabs.begin() + i);
+                    isCurrentTabIndex = i-1;
+                    if(isCurrentTabIndex < 0){
+                        isCurrentTabIndex = i + 1;
+                    }
+                }
+            }
+        }
 
+        std::cout << currentfilepath << '\n';
+        
 
 
 
@@ -118,6 +133,13 @@ int main(int argc, char* argv[]){
                 SDL_SetRenderDrawColor(renderer, 191, 218, 221, 200);
                 SDL_RenderFillRect(renderer, &rect);
             }
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+            SDL_RenderRect(renderer, &rect);
+        }
+        for (int i = 0; i < static_cast<int>(tabs.size()); i++){
+            SDL_FRect rect = getDeleteRect(i, getTabRect(i));
+            SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
+            SDL_RenderFillRect(renderer, &rect);
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
             SDL_RenderRect(renderer, &rect);
         }      

@@ -54,3 +54,10 @@ SDL_FRect getTabRect(int i){
 
     return SDL_FRect{ x + i * w, y, w, h};
 }
+SDL_FRect getDeleteRect(int i , const SDL_FRect& tabRect){
+    float w = tabRect.h / 2.0f;
+    float margin = tabRect.h / 4.0f;
+    float x = tabRect.x + tabRect.w - w - margin;
+    float y = tabRect.y + margin;
+    return SDL_FRect{ x, y, w, w};
+}
