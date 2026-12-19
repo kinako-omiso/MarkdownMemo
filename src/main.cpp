@@ -31,6 +31,7 @@ int main(int argc, char* argv[]){
     const char *doc_path = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
     Sint32 fileNumber = SDL_rand(100000000);
 
+
     // Rect
     // メニュー
     SDL_FRect headerRect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT/30};
@@ -43,8 +44,7 @@ int main(int argc, char* argv[]){
     //ヘッダー
     SDL_FRect currentFileRect = {headerRect.x, headerRect.y, SCREEN_WIDTH/6, headerRect.h};
     SDL_FRect fileplusButtonRect = {currentFileRect.w + 20, currentFileRect.y + currentFileRect.h/4, currentFileRect.h/2, currentFileRect.h/2};
-    SDL_FRect 
-
+    SDL_FRect buffer = {0,0,0,0};
 
 
     SDL_Init(SDL_INIT_VIDEO);
@@ -60,13 +60,17 @@ int main(int argc, char* argv[]){
         SDL_LogError(SDL_LOG_CATEGORY_ERROR,"Can't Create Render: %s\n",SDL_GetError());
         return 1;
     }
-    int a;
-    fprintf(stderr,"Please input");
-    scanf("%d",&a);
+
+
     while (!bQuit) {
         //FPS管理
         startTicks = SDL_GetTicks();
         SDL_Event event;
+        
+        if (tabs.size() > 0){
+            buffer = getTabRect(tabs.size());
+            fileplusButtonRect = {buffer.x + 20, buffer.y + buffer.h/4, buffer.h/2, buffer.h/2};
+        }
         
         // イベント
         while (SDL_PollEvent(&event)) {
