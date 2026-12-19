@@ -46,6 +46,11 @@ int main(int argc, char* argv[]){
     SDL_FRect fileplusButtonRect = {currentFileRect.w + 20, currentFileRect.y + currentFileRect.h/4, currentFileRect.h/2, currentFileRect.h/2};
     SDL_FRect buffer = {0,0,0,0};
 
+    //フォント
+    TTF_Font *Normalfont = nullptr;
+    TTF_Font *Bold1font = nullptr;
+    TTF_Font *Bold2font = nullptr;
+    TTF_Font *Bold3font = nullptr;
 
     SDL_Init(SDL_INIT_VIDEO);
     
@@ -60,7 +65,12 @@ int main(int argc, char* argv[]){
         SDL_LogError(SDL_LOG_CATEGORY_ERROR,"Can't Create Render: %s\n",SDL_GetError());
         return 1;
     }
-
+    
+    //フォントのロード
+    Normalfont = TTF_OpenFont("font/Sawarabi_Mincho/SawarabiMincho-Regular.ttf", NORMALFS);
+    Bold1font = TTF_OpenFont("font/YasashisaAntiqueFont2/07YasashisaAntique.otf", Bold1FS);
+    Bold2font = TTF_OpenFont("font/YasashisaAntiqueFont2/07YasashisaAntique.otf", Bold2FS);
+    Bold3font = TTF_OpenFont("font/YasashisaAntiqueFont2/07YasashisaAntique.otf", Bold3FS);
 
     while (!bQuit) {
         //FPS管理
