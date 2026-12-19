@@ -17,6 +17,7 @@ int main(int argc, char* argv[]){
     SDL_Renderer *renderer = NULL;
     bool bQuit; //ループ終了flag
     int isCurrentTabIndex = -1;
+    int fileDialogIndex = -1;
 
     // タブ機能
     std::vector<Tab> tabs;
@@ -28,6 +29,7 @@ int main(int argc, char* argv[]){
     Uint64 endTicks = 0;
     Uint64 passedTicks = 0;
     std::string currentfilepath = "";
+    std::string fileDialogpath = "";
     const char *doc_path = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
     Sint32 fileNumber = SDL_rand(100000000);
 
@@ -77,11 +79,6 @@ int main(int argc, char* argv[]){
         startTicks = SDL_GetTicks();
         SDL_Event event;
         
-        if (tabs.size() > 0){
-            buffer = getTabRect(tabs.size());
-            fileplusButtonRect = {buffer.x + 20, buffer.y + buffer.h/4, buffer.h/2, buffer.h/2};
-        }
-        
         // イベント
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) {
@@ -91,12 +88,21 @@ int main(int argc, char* argv[]){
         }
         //update
         //std::cout << mouse.x << "," << mouse.y << ","<< mouseFlag <<'\n';
+        
+        if (isCurrentTabIndex >= 0 && isCurrentTabIndex < static_cast<int>(tabs.size())) {
+            currentfilepath = tabs[isCurrentTabIndex].filepath;
+        }
+
         // ファイルダイアログの判定
         if (SDL_PointInRectFloat(&mouse, &opFButtonRect) == true && mouseFlag == SDL_BUTTON_LEFT)
         {   
             std::cout << "Can fileOpen" << '\n';
-            SDL_ShowOpenFileDialog(callback, &currentfilepath, window, filters, 2, doc_path, false);
-            tabs.push_back({currentfilepath, currentfilepath});
+            SDL_ShowOpenFileDialog(callback, &fileDialogpath, window, filters, 2, doc_path, false);
+            tabs.push_back({fileDialogpath, fileDialogpath});
+            fileDialogIndex = tabs.size() -1;
+        }
+        if (fileDialogIndex > 0 && fileDialogpath != ""){
+            tabs[fileDialogIndex].filepath = fileDialogpath;
         }
 
         //ファイルを新しく開くボタンの判定
@@ -105,6 +111,11 @@ int main(int argc, char* argv[]){
             fileNumber = SDL_rand(100000000);
             fileNewOpen(fileNumber, currentfilepath); //参照渡し
             tabs.push_back({currentfilepath, std::to_string(fileNumber) + ".md"});
+        }
+        // ボタンを追従させる
+        if (tabs.size() > 0){
+            buffer = getTabRect(tabs.size());
+            fileplusButtonRect = {buffer.x + 20, buffer.y + buffer.h/4, buffer.h/2, buffer.h/2};
         }
 
         //タブの移動を判定
@@ -118,16 +129,21 @@ int main(int argc, char* argv[]){
             }
         }
         //タブの消去
-        for (int i = 0; i < static_cast<int>(tabs.size()); i++) {
-            SDL_FRect rect = getDeleteRect(i, getTabRect(i));
-            if (SDL_PointInRectFloat(&mouse, &rect) == true){
-                tabs.erase(tabs.begin() + i);
-                isCurrentTabIndex = i-1;
-                if(isCurrentTabIndex < 0){
-                    isCurrentTabIndex = i + 1;
+        if (SDL_PointInRectFloat(&mouse, &fileplusButtonRect)== true && mouseFlag == SDL_BUTTON_LEFT){
+            for (int i = 0; i < static_cast<int>(tabs.size()); i++) {
+                SDL_FRect rect = getDeleteRect(i, getTabRect(i));
+                if (SDL_PointInRectFloat(&mouse, &rect) == true){
+                    tabs.erase(tabs.begin() + i);
+                    isCurrentTabIndex = i-1;
+                    if(isCurrentTabIndex < 0){
+                        isCurrentTabIndex = i + 1;
+                    }
+                    std::cout << "Delete!" << '\n';
                 }
             }
         }
+
+        
 
         std::cout << currentfilepath << '\n';
         
