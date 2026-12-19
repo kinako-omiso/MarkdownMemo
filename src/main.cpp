@@ -1,6 +1,7 @@
 #include <SDL3/SDL_main.h>
 #include "SDL_all.h"
 #include "draw.h"
+#include "function.h"
 
 int main(int argc, char* argv[]){
     //変数宣言
@@ -8,10 +9,21 @@ int main(int argc, char* argv[]){
     SDL_Renderer *renderer = NULL;
     bool bQuit; //ループ終了flag
 
+    //入力
+    SDL_FPoint mouse = {0, 0};
+    SDL_MouseButtonFlags mouseFlag = 0;
+    Uint64 startTicks = 0;
+    Uint64 endTicks = 0;
+    Uint64 passedTicks = 0;
+    std::string filelist = "";
+
+
     // Rect
     SDL_FRect headerRect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT/30};
     SDL_FRect writeRect = {0, SCREEN_HEIGHT/30, SCREEN_WIDTH/2 - 2, SCREEN_HEIGHT - SCREEN_HEIGHT/30};
     SDL_FRect readRect = {SCREEN_WIDTH/2 + 2, SCREEN_HEIGHT/30, SCREEN_WIDTH/2 - 2, SCREEN_HEIGHT - SCREEN_HEIGHT/30};
+    SDL_FRect opFButtonRect = {headerRect.x, headerRect.h, SCREEN_WIDTH/16, SCREEN_HEIGHT/30};
+
 
     SDL_Init(SDL_INIT_VIDEO);
     
@@ -28,16 +40,42 @@ int main(int argc, char* argv[]){
     }
 
     while (!bQuit) {
+        startTicks = SDL_GetTicks();
         SDL_Event event;
-
+        
+        // イベント
         while (SDL_PollEvent(&event)) {
             if (event.type == SDL_EVENT_QUIT) {
                 bQuit = true;
             }
+            mouseFlag = SDL_GetMouseState(&mouse.x, &mouse.y);
+        }
+        //std::cout << mouse.x << "," << mouse.y << ","<< mouseFlag <<'\n';
+        if (SDL_PointInRectFloat(&mouse, &opFButtonRect) == true && mouseFlag == SDL_BUTTON_LEFT)
+        {   
+            std::cout << "Can fileOpen" << '\n';
+            SDL_ShowOpenFileDialog(callback, &filelist, window, filters, 2, "C:/Users/kinak/Documents/", false);
         }
 
+
+        //update
+
+
+
+
+
+
+
+
+        // draw
         Menu_draw(renderer, &headerRect, &writeRect, &readRect);
+
         
+        //FPS
+        endTicks = SDL_GetTicks();
+        if (passedTicks < FRAMETIME){
+            SDL_Delay(FRAMETIME - passedTicks);
+        }
     }
 
     SDL_DestroyRenderer(renderer);
