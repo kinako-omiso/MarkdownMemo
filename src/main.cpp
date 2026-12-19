@@ -20,8 +20,9 @@ int main(int argc, char* argv[]){
         SDL_LogError(SDL_LOG_CATEGORY_ERROR,"Can't Create Render: %s\n",SDL_GetError());
         return 1;
     }
-    char *a;
-    fprintf(stderr,"aaa");
+    int a;
+    fprintf(stderr,"Please input");
+    scanf("%d",&a);
     while (!bQuit) {
         SDL_Event event;
 
@@ -35,8 +36,6 @@ int main(int argc, char* argv[]){
         SDL_SetRenderDrawColor(renderer,0,255,255,255);
         SDL_RenderClear(renderer);
         SDL_RenderPresent(renderer);
-        //fprintf(stderr,"aaa");
-        //fscanf("%d",);
         
     }
 
