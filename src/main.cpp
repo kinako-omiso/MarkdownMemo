@@ -2,11 +2,13 @@
 #include "SDL_all.h"
 #include "draw.h"
 #include "function.h"
+#include<stdio.h>
 
 struct Tab{
     std::string filepath;
     std::string title;
 };
+
 
 
 int main(int argc, char* argv[]){
@@ -58,8 +60,10 @@ int main(int argc, char* argv[]){
         SDL_LogError(SDL_LOG_CATEGORY_ERROR,"Can't Create Render: %s\n",SDL_GetError());
         return 1;
     }
-
-    while (!bQuit){
+    int a;
+    fprintf(stderr,"Please input");
+    scanf("%d",&a);
+    while (!bQuit) {
         //FPS管理
         startTicks = SDL_GetTicks();
         SDL_Event event;
