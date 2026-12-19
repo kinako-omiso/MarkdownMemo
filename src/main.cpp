@@ -28,6 +28,7 @@ int main(int argc, char* argv[]){
     SDL_Renderer *renderer = NULL;
     bool bQuit=false; //ループ終了flag
     int isCurrentTabIndex = -1;
+    int fileDialogIndex = -1;
 
     // タブ機能
     std::vector<Tab> tabs;
@@ -39,8 +40,10 @@ int main(int argc, char* argv[]){
     Uint64 endTicks = 0;
     Uint64 passedTicks = 0;
     std::string currentfilepath = "";
+    std::string fileDialogpath = "";
     const char *doc_path = SDL_GetUserFolder(SDL_FOLDER_DOCUMENTS);
     Sint32 fileNumber = SDL_rand(100000000);
+
 
     // Rect
     // メニュー
@@ -54,9 +57,13 @@ int main(int argc, char* argv[]){
     //ヘッダー
     SDL_FRect currentFileRect = {headerRect.x, headerRect.y, SCREEN_WIDTH/6, headerRect.h};
     SDL_FRect fileplusButtonRect = {currentFileRect.w + 20, currentFileRect.y + currentFileRect.h/4, currentFileRect.h/2, currentFileRect.h/2};
-    SDL_FRect 
+    SDL_FRect buffer = {0,0,0,0};
 
-
+    //フォント
+    TTF_Font *Normalfont = nullptr;
+    TTF_Font *Bold1font = nullptr;
+    TTF_Font *Bold2font = nullptr;
+    TTF_Font *Bold3font = nullptr;
 
     SDL_Init(SDL_INIT_VIDEO);
     
@@ -71,9 +78,13 @@ int main(int argc, char* argv[]){
         SDL_LogError(SDL_LOG_CATEGORY_ERROR,"Can't Create Render: %s\n",SDL_GetError());
         return 1;
     }
-    int a;
-    fprintf(stderr,"Please input");
-    scanf("%d",&a);
+    
+    //フォントのロード
+    Normalfont = TTF_OpenFont("font/Sawarabi_Mincho/SawarabiMincho-Regular.ttf", NORMALFS);
+    Bold1font = TTF_OpenFont("font/YasashisaAntiqueFont2/07YasashisaAntique.otf", Bold1FS);
+    Bold2font = TTF_OpenFont("font/YasashisaAntiqueFont2/07YasashisaAntique.otf", Bold2FS);
+    Bold3font = TTF_OpenFont("font/YasashisaAntiqueFont2/07YasashisaAntique.otf", Bold3FS);
+
     while (!bQuit) {
         //FPS管理
         startTicks = SDL_GetTicks();
@@ -88,11 +99,23 @@ int main(int argc, char* argv[]){
         }
         //update
         //std::cout << mouse.x << "," << mouse.y << ","<< mouseFlag <<'\n';
+        
+        if (isCurrentTabIndex >= 0 && isCurrentTabIndex < static_cast<int>(tabs.size())) {
+            currentfilepath = tabs[isCurrentTabIndex].filepath;
+        }
+
         // ファイルダイアログの判定
         if (SDL_PointInRectFloat(&mouse, &opFButtonRect) == true && mouseFlag == SDL_BUTTON_LEFT)
         {   
             std::cout << "Can fileOpen" << '\n';
-            SDL_ShowOpenFileDialog(callback, &currentfilepath, window, filters, 2, doc_path, false);
+            SDL_ShowOpenFileDialog(callback, &fileDialogpath, window, filters, 2, doc_path, false);
+            tabs.push_back({fileDialogpath, fileDialogpath});
+            fileDialogIndex = tabs.size() -1;
+        }
+        //非同期処理のため
+        if (fileDialogIndex > 0 && fileDialogpath != ""){
+            tabs[fileDialogIndex].filepath = fileDialogpath;
+            fileDialogIndex = -1;
         }
 
         
@@ -118,6 +141,11 @@ int main(int argc, char* argv[]){
             fileNewOpen(fileNumber, currentfilepath); //参照渡し
             tabs.push_back({currentfilepath, std::to_string(fileNumber) + ".md"});
         }
+        // ボタンを追従させる
+        if (tabs.size() > 0){
+            buffer = getTabRect(tabs.size());
+            fileplusButtonRect = {buffer.x + 20, buffer.y + buffer.h/4, buffer.h/2, buffer.h/2};
+        }
 
         //タブの移動を判定
         if (SDL_PointInRectFloat(&mouse, &headerRect) == true && mouseFlag == SDL_BUTTON_LEFT){
@@ -130,31 +158,35 @@ int main(int argc, char* argv[]){
             }
         }
         //タブの消去
-        if (SDL_PointInRectFloat(&mouse, &headerRect) == true && mouseFlag == SDL_BUTTON_LEFT){
+        if (mouseFlag == SDL_BUTTON_LEFT){
             for (int i = 0; i < static_cast<int>(tabs.size()); i++) {
                 SDL_FRect rect = getDeleteRect(i, getTabRect(i));
                 if (SDL_PointInRectFloat(&mouse, &rect) == true){
-                    tabs.erase(tabs.begin() + i);
+                    tabs.erase(tabs.begin() + i); //Vector配列から消し、左の要素を詰める
                     isCurrentTabIndex = i-1;
-                    if(isCurrentTabIndex < 0){
-                        isCurrentTabIndex = i + 1;
+                    if (tabs.empty()) {
+                        isCurrentTabIndex = -1; // タブが0個になったら -1
+                    } else if (i == 0) {
+                        isCurrentTabIndex = 0;  // 0番を消したら、繰り上がった新しい0番を選ぶ
+                    } else {
+                        isCurrentTabIndex = i - 1; // それ以外は1つ左を選ぶ
                     }
+                    break;
                 }
             }
         }
 
-        std::cout << currentfilepath << '\n';
         
 
-
-
-
-
+        std::cout << currentfilepath << '\n';
+        
         // draw
         Menu_draw(renderer, &headerRect, &writeRect, &readRect);
         fileHeader_draw(renderer, &fileHeader,&opFButtonRect, &saveFButtonRect);
         Header_draw(renderer, &currentFileRect, &fileplusButtonRect);
         
+
+        //タブの描画
         for (int i = 0; i < static_cast<int>(tabs.size()); i++){
             SDL_FRect rect = getTabRect(i);
             if (i == isCurrentTabIndex){
@@ -167,6 +199,7 @@ int main(int argc, char* argv[]){
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);
             SDL_RenderRect(renderer, &rect);
         }
+        //タブ内の×ボタンの描画
         for (int i = 0; i < static_cast<int>(tabs.size()); i++){
             SDL_FRect rect = getDeleteRect(i, getTabRect(i));
             SDL_SetRenderDrawColor(renderer, 0, 0, 0, 255);

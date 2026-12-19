@@ -15,5 +15,9 @@
 #define FONTSIZE 20
 #define SMALL_FONTSIZE 32
 #define FRAMETIME 66
+#define NORMALFS 16
+#define Bold1FS 32
+#define Bold2FS 25
+#define Bold3FS 18
 
 #endif /* SDL_all_h_ */
