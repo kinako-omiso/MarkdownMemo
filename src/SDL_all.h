@@ -15,7 +15,7 @@
 #define SCREEN_HEIGHT 1080
 #define FONTSIZE 20
 #define SMALL_FONTSIZE 32
-#define FRAMETIME 66
+#define FRAMETIME 19
 #define NORMALFS 16
 #define Bold1FS 32
 #define Bold2FS 25

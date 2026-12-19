@@ -98,7 +98,7 @@ int main(int argc, char* argv[]){
     SDL_FRect fileplusButtonRect = {currentFileRect.w + 20, currentFileRect.y + currentFileRect.h/4, currentFileRect.h/2, currentFileRect.h/2};
     SDL_FRect buffer = {0,0,0,0};
 
-    SDL_Rect inputArea = { 100, 200, 400, 30 };//IME
+    SDL_Rect inputArea = {0,0,200, 400};//IME
 
     //フォント
     TTF_Font *Normalfont = nullptr;
@@ -116,6 +116,10 @@ int main(int argc, char* argv[]){
     SDL_Color writeColor = {0,0,0,255};
     int wrapWidth = writeRect.w;//折り返し幅
     std::string content = "";
+    float texW = 0.0f;
+    float texH = 0.0f;
+    SDL_FRect dstRect = {0,0,0,0};
+    SDL_FRect writeGatiRect = { writeRect.x + + 10, writeRect.y + fileHeader.h +10, writeRect.w -20, writeRect.h -20};//内側
 
     SDL_Init(SDL_INIT_VIDEO);
     TTF_Init();
@@ -299,10 +303,9 @@ int main(int argc, char* argv[]){
             }
         }
 
-        
-
         std::cout << currentfilepath << '\n';
-        
+        inputArea = {int(mouse.x), int(mouse.y), inputArea.w, inputArea.h};
+
         // draw
         Menu_draw(renderer, &headerRect, &writeRect, &readRect);
         fileHeader_draw(renderer, &fileHeader,&opFButtonRect, &saveFButtonRect);
@@ -332,11 +335,14 @@ int main(int argc, char* argv[]){
         }      
         
         //テキストテクスチャの描画
-        SDL_RenderTexture(renderer, writeTexture, NULL, &writeRect);
+        SDL_GetTextureSize(writeTexture, &texW, &texH);
+        dstRect = {writeGatiRect.x, writeGatiRect.y, texW, texH};
+        SDL_RenderTexture(renderer, writeTexture, NULL, &dstRect);
         
         SDL_RenderPresent(renderer);//反映
         bufferText = "";
         composition = "";
+
 
         SDL_DestroyTexture(writeTexture);
         //FPS管理
