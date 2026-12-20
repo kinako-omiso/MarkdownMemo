@@ -1,1 +1,7 @@
 build/
+CmakeList.txt/
+CmakeLists.txt/
+helloworld/
+SDL/
+vcpkg/
+.vscode/
