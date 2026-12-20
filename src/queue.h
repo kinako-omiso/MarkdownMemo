@@ -14,43 +14,45 @@ enum textState{
     Bold3
 };
 
-int analysis(std::queue<char>&q,textState state){
+textState analysis(std::queue<char>&q,textState state){
     char c;
     c = q.front();
     if(c == '#' && state == 0){
         q.pop();
-        return 1;
+        return PreBold1;
     }
     if(c == ' ' && state == 1){
         q.pop();
-        return 2;
+        return Bold1;
     }
     if(c == '#' && state == 1){
         q.pop();
-        return 3;
+        return PreBold2;
     }
     if(c == ' ' && state == 3){
         q.pop();
-        return 4;
+        return Bold2;
     }
     if(c == '#' && state == 3){
         q.pop();
-        return 5;
+        return PreBolld3;
     }
-    if(c == ' ' && state == 3){
+    if(c == ' ' && state == 5){
         q.pop();
-        return 6;
+        return Bold3;
     }
     if(state == 2 || state == 4 || state == 6){
         if(c==' ' || c == '\n'){
             q.pop();
-            return 0;
+            return Normal;
         }else{
             q.pop();
             return state;
         }
     }
-    q.pop();
+    if (!q.empty()){
+        q.pop();
+    }
     return state;
 
     

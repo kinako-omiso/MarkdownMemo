@@ -88,11 +88,17 @@ int main(int argc, char* argv[]){
     // メニュー
     SDL_FRect headerRect = {0, 0, SCREEN_WIDTH, SCREEN_HEIGHT/30};
     SDL_FRect writeRect = {0, SCREEN_HEIGHT/30, SCREEN_WIDTH/2 - 2, SCREEN_HEIGHT - SCREEN_HEIGHT/30};
-    SDL_FRect readRect = {SCREEN_WIDTH/2 + 2, SCREEN_HEIGHT/30, SCREEN_WIDTH/2 - 2, SCREEN_HEIGHT - SCREEN_HEIGHT/30};
+    SDL_FRect readDekaRect = {SCREEN_WIDTH/2 + 2, SCREEN_HEIGHT/30, SCREEN_WIDTH/2 - 2, SCREEN_HEIGHT - SCREEN_HEIGHT/30};
+    
     //ファイルヘッダー
     SDL_FRect fileHeader = {headerRect.x, headerRect.h, SCREEN_WIDTH, SCREEN_HEIGHT/30};
     SDL_FRect opFButtonRect = {headerRect.x, headerRect.h, SCREEN_WIDTH/16, SCREEN_HEIGHT/30};
     SDL_FRect saveFButtonRect = {opFButtonRect.x + opFButtonRect.w, headerRect.h, SCREEN_WIDTH, SCREEN_HEIGHT/30};
+    SDL_FRect opFileFontRect = {0,0,0,0};
+    float opbu_w = 0;
+    float opbu_h = 0;
+    SDL_Surface *suf_opfile = nullptr;
+    SDL_Texture *tex_opfile = nullptr; 
     //ヘッダー
     SDL_FRect currentFileRect = {headerRect.x, headerRect.y, SCREEN_WIDTH/6, headerRect.h};
     SDL_FRect fileplusButtonRect = {currentFileRect.w + 20, currentFileRect.y + currentFileRect.h/4, currentFileRect.h/2, currentFileRect.h/2};
@@ -118,9 +124,19 @@ int main(int argc, char* argv[]){
     std::string content = "";
     float texW = 0.0f;
     float texH = 0.0f;
-    SDL_FRect dstRect = {0,0,0,0};
-    SDL_FRect writeGatiRect = { writeRect.x + + 10, writeRect.y + fileHeader.h +10, writeRect.w -20, writeRect.h -20};//内側
+    SDL_FRect dstRect = {0,0,0,0}; //描画する文字
+    SDL_FRect writeGatiRect = { writeRect.x +  10, writeRect.y + fileHeader.h +10, writeRect.w -20, writeRect.h -20};//内側
 
+    //Read領域
+    //SDL_Surface *readSurface = nullptr;
+    SDL_Texture *readTexture = nullptr;
+    SDL_FRect readRect = {readDekaRect.x +10, readDekaRect.y + fileHeader.h +10, readDekaRect.w -20, readDekaRect.h -20};
+    int RrapWidth = readRect.w;//折り返し幅
+    SDL_FPoint lineIndex = { readRect.x, readRect.y};
+    textState state = Normal;
+    char chartext;
+    TTF_Font *buffont;
+    
     SDL_Init(SDL_INIT_VIDEO);
     TTF_Init();
     
@@ -145,7 +161,11 @@ int main(int argc, char* argv[]){
     //テキスト入力の有効化
     SDL_StartTextInput(window);
     SDL_SetTextInputArea(window, &inputArea, 0);
-
+    
+    // ボタンのテクスチャ作成
+    suf_opfile = TTF_RenderText_Blended(Bold2font, "ファイル", 0, {255,255,255,255});
+    tex_opfile = SDL_CreateTextureFromSurface(renderer, suf_opfile);
+    SDL_DestroySurface(suf_opfile);
 
     while (!bQuit) {
         //FPS管理
@@ -246,20 +266,15 @@ int main(int argc, char* argv[]){
 
 
         //ファイルから読み出し
+        lineIndex = { readRect.x, readRect.y };
         std::string str = filegetstring(currentfilepath);
-        char text;
         std::queue<char>q;
         int j=0;
         while(str[j]!='\0'){
             q.push(str.at(j));
             j++;
         }
-        while(q.empty()==0){
-            text = q.front();
-            std::cout << text;
-            q.pop();
-        }
-
+        
 
         //ファイルを新しく開くボタンの判定
         if (SDL_PointInRectFloat(&mouse, &fileplusButtonRect)== true && mouseFlag == SDL_BUTTON_LEFT){
@@ -306,8 +321,11 @@ int main(int argc, char* argv[]){
         std::cout << currentfilepath << '\n';
         inputArea = {int(mouse.x), int(mouse.y), inputArea.w, inputArea.h};
 
+
+
+
         // draw
-        Menu_draw(renderer, &headerRect, &writeRect, &readRect);
+        Menu_draw(renderer, &headerRect, &writeRect, &readDekaRect);
         fileHeader_draw(renderer, &fileHeader,&opFButtonRect, &saveFButtonRect);
         Header_draw(renderer, &currentFileRect, &fileplusButtonRect);
         
@@ -335,14 +353,46 @@ int main(int argc, char* argv[]){
         }      
         
         //テキストテクスチャの描画
+        //Write領域
         SDL_GetTextureSize(writeTexture, &texW, &texH);
         dstRect = {writeGatiRect.x, writeGatiRect.y, texW, texH};
         SDL_RenderTexture(renderer, writeTexture, NULL, &dstRect);
+        //read領域
+        state = Normal;
+        buffont = Normalfont;
+        while(q.empty()==0){
+            chartext = q.front();
+            state = analysis(q , state);
+            if (state == PreBold1 || state == PreBold2 || state == PreBolld3) {
+                continue;
+            }
+            if ((state == PreBold1 || state == PreBold2 || state == PreBolld3) && chartext == ' ') {
+                continue;
+            }
+
+            char buf[2] = { chartext, '\0' };
+            if (chartext != '\n'){
+                if (state == Bold1){
+                    buffont = Bold1font;
+                }else if (state == Bold2){
+                    buffont = Bold2font;
+                }else if (state == Bold3){
+                    buffont = Bold3font;
+                }else{
+                    buffont = Normalfont;
+                }
+            }
+            text_draw(renderer,  buffont,  lineIndex, readRect, RrapWidth, buf);
+            
+        }
+
+        SDL_RenderTexture(renderer, tex_opfile, NULL, &opFButtonRect);
         
         SDL_RenderPresent(renderer);//反映
         bufferText = "";
         composition = "";
-
+        
+        
 
         SDL_DestroyTexture(writeTexture);
         //FPS管理
@@ -352,7 +402,8 @@ int main(int argc, char* argv[]){
             SDL_Delay(FRAMETIME - passedTicks);
         }
     }
-
+    
+    SDL_DestroyTexture(tex_opfile);
     SDL_DestroyTexture(writeTexture);
     SDL_StopTextInput(window);
     SDL_DestroyRenderer(renderer);
