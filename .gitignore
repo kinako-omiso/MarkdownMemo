@@ -4,3 +4,4 @@ CmakeLists.txt/
 helloworld/
 SDL/
 vcpkg/
+.vscode/

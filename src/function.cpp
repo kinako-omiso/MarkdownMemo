@@ -39,7 +39,7 @@ bool fileNewOpen(Sint32 i, std::string &currentfilepath){
         std::cerr << "Can't open file!" << std::endl;
         return false;    
     }
-    ofs << "Hello world!" << '\n';
+    ofs <<'\n';
     currentfilepath = filename;
     std::cout << currentfilepath << ":" << filename << '\n';
 

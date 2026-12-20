@@ -69,3 +69,42 @@ bool Header_draw(SDL_Renderer *renderer,const SDL_FRect *currentFileRect, const 
 
     return true;
 }
+
+#include <cstring>
+
+bool text_draw(SDL_Renderer *renderer, TTF_Font *font, SDL_FPoint& lineIndex, const SDL_FRect readRect, const int& RrapWidth, const char *text) {
+    if (!text || text[0] == '\0') return false;
+
+    if (std::strcmp(text, "\n") == 0) {
+        lineIndex.x = readRect.x;
+        lineIndex.y += TTF_GetFontLineSkip(font);
+        return true;
+    }
+
+    SDL_Color readColor = {0, 0, 0, 255};
+    SDL_Surface *readSurface = TTF_RenderText_Blended_Wrapped(font, text, 0, readColor, RrapWidth);
+    if (!readSurface) return false;
+
+    SDL_Texture *readTexture = SDL_CreateTextureFromSurface(renderer, readSurface);
+    SDL_DestroySurface(readSurface); 
+    if (!readTexture) return false;
+
+    float texW = 0, texH = 0;
+    SDL_GetTextureSize(readTexture, &texW, &texH);
+
+    // 描画位置計算
+    SDL_FRect textRect = {0, 0, 0, 0};
+
+    if (lineIndex.x   + texW <= readRect.x + RrapWidth) {
+        textRect = {lineIndex.x , lineIndex.y, texW, texH};
+        lineIndex.x = textRect.x + texW;
+    } else {
+        textRect = {readRect.x, lineIndex.y + texH, texW, texH};
+        lineIndex.x = textRect.x + texW;
+        lineIndex.y = textRect.y;
+    }
+
+    SDL_RenderTexture(renderer, readTexture, NULL, &textRect);
+    SDL_DestroyTexture(readTexture);
+    return true;
+}
